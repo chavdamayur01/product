@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Catalogue</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Sticky Top Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          </svg>
+        </div>
+        <div>
+          <h1 class="site-title">Product Catalogue</h1>
+          <span id="productCount" class="product-count">Loading products...</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="addProductBtn" type="button" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add New Product</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search & Category Filter Bar -->
+    <div class="toolbar">
+      <div class="container toolbar-inner">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            class="input search-input"
+            placeholder="Search products by name, category, keyword, or specification..."
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="filter-box">
+          <label for="categoryFilter" class="sr-only">Filter by category</label>
+          <select id="categoryFilter" class="select">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+
+        <button id="clearFiltersBtn" type="button" class="btn btn-ghost" hidden>
+          Clear Filters
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+    <!-- Loading State -->
+    <div id="loadingState" class="state-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Loading product catalogue...</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorState" class="state-box state-error" hidden>
+      <p id="errorMessage">Unable to load products. Please try again.</p>
+      <button id="retryBtn" type="button" class="btn btn-secondary">Retry</button>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="state-box" hidden>
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <h2 id="emptyTitle">No products found</h2>
+      <p id="emptyDescription">There are no products matching your current filters.</p>
+      <button id="emptyResetBtn" type="button" class="btn btn-secondary" hidden>Show All Products</button>
+    </div>
+
+    <!-- Product Grid -->
+    <section id="productGrid" class="product-grid" aria-label="Products" hidden></section>
+  </main>
+
+  <!-- Product Details Modal -->
+  <div id="detailsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailsTitle" hidden>
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <div>
+          <span id="detailsCategory" class="category-badge"></span>
+          <h2 id="detailsTitle" class="modal-title">Product Details</h2>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-close-modal="detailsModal" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body details-layout">
+        <!-- Gallery Column -->
+        <div class="gallery-section">
+          <div class="gallery-main-wrap">
+            <img id="galleryMainImage" src="" alt="" class="gallery-main-image">
+          </div>
+          <div id="galleryThumbs" class="gallery-thumbs"></div>
+        </div>
+
+        <!-- Info Column: Keywords + Product Details -->
+        <div class="info-column">
+          <!-- Single Keywords Section -->
+          <div id="detailsKeywordsSection" class="info-block">
+            <div class="specs-header">
+              <h3>Keywords</h3>
+              <span id="detailsKeywordsCount" class="muted-text"></span>
+            </div>
+            <div id="detailsKeywordsList" class="keywords-list"></div>
+          </div>
+
+          <!-- Key-Value Specifications Section -->
+          <div class="info-block">
+            <div class="specs-header">
+              <h3>Product Details</h3>
+              <span id="detailsMeta" class="muted-text"></span>
+            </div>
+            <div class="table-wrap">
+              <table class="details-table">
+                <thead>
+                  <tr>
+                    <th>Key</th>
+                    <th>Value</th>
+                  </tr>
+                </thead>
+                <tbody id="detailsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <button id="detailsEditBtn" type="button" class="btn btn-secondary">Edit Product</button>
+          <button id="detailsDeleteBtn" type="button" class="btn btn-danger-outline">Delete Product</button>
+        </div>
+        <button type="button" class="btn btn-primary" data-close-modal="detailsModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Product Modal -->
+  <div id="productFormModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="formModalTitle" hidden>
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2 id="formModalTitle" class="modal-title">Add New Product</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="productFormModal" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="productForm" class="modal-body form-body" novalidate>
+        <input id="formProductId" type="hidden">
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="formProductName" class="label">Product Name <span class="req">*</span></label>
+            <input id="formProductName" type="text" class="input" placeholder="e.g. Dental Kit (1 Anchor + 1)" required>
+          </div>
+          <div class="field">
+            <label for="formProductCategory" class="label">Category <span class="req">*</span></label>
+            <input id="formProductCategory" type="text" class="input" list="categorySuggestions" placeholder="e.g. Hotel Guest Amenities" required>
+            <datalist id="categorySuggestions"></datalist>
+          </div>
+        </div>
+
+        <!-- SECTION A: IMAGES -->
+        <div class="dynamic-section">
+          <div class="dynamic-header">
+            <div>
+              <h3 class="section-subtitle">SECTION A: IMAGES</h3>
+              <p class="field-hint">Manage image URLs, select the primary image, and reorder using the up/down arrows.</p>
+            </div>
+            <button id="addImageRowBtn" type="button" class="btn btn-outline btn-sm">+ Add Image URL</button>
+          </div>
+          <div id="imageRowsContainer" class="rows-container"></div>
+        </div>
+
+        <!-- SECTION B: KEYWORDS -->
+        <div class="dynamic-section">
+          <div class="dynamic-header">
+            <div>
+              <h3 class="section-subtitle">SECTION B: KEYWORDS</h3>
+              <p class="field-hint">All keywords are saved in <code>product_keywords</code>. Select keyword type for each entry.</p>
+            </div>
+            <button id="addKeywordRowBtn" type="button" class="btn btn-outline btn-sm">+ Add Keyword</button>
+          </div>
+          <div id="keywordRowsContainer" class="rows-container"></div>
+        </div>
+
+        <!-- SECTION C: PRODUCT DETAILS -->
+        <div class="dynamic-section">
+          <div class="dynamic-header">
+            <div>
+              <h3 class="section-subtitle">SECTION C: PRODUCT DETAILS</h3>
+              <p class="field-hint">Additional specifications only (e.g. Minimum Order Quantity, Usage Type, Price, Material, Size).</p>
+            </div>
+            <button id="addDetailRowBtn" type="button" class="btn btn-outline btn-sm">+ Add Detail</button>
+          </div>
+          <div id="detailRowsContainer" class="rows-container"></div>
+        </div>
+
+        <div id="formError" class="form-error" hidden></div>
+
+        <div class="modal-footer modal-footer-inline">
+          <button type="button" class="btn btn-outline" data-close-modal="productFormModal">Cancel</button>
+          <button id="saveProductBtn" type="submit" class="btn btn-primary">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle" class="modal-title">Delete Product</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="deleteModal" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p>Are you sure you want to delete <strong id="deleteProductName">this product</strong>?</p>
+        <p class="muted-text mt-sm">Its associated images, keywords, and product details will be permanently deleted.</p>
+        <div id="deleteError" class="form-error mt-sm" hidden></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="deleteModal">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" class="btn btn-danger">Delete Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/vendor/supabase.js"></script>
+  <script src="/config.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
